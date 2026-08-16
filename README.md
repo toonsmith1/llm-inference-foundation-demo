@@ -1,20 +1,22 @@
-# Week 01 — LLM Inference Foundation Demo
+**English** | [ภาษาไทย](README_TH.md)
 
-โปรเจกต์เริ่มต้นสำหรับศึกษาว่า chat model รับข้อความ แบ่งข้อความเป็น token และสร้างคำตอบด้วย generation parameters อย่างไร โดยทดลองจริงบน Google Colab และวิเคราะห์ output ตามหลักฐานแทนการคาดเดา
+# LLM Inference Foundation Demo
 
-## สิ่งที่สาธิตได้
+A beginner-friendly Google Colab project exploring how a chat model tokenizes text, formats conversations, and generates responses. The project uses controlled experiments and reports observed outputs without treating fluent responses as proof of factual accuracy.
 
-- โหลด `Qwen/Qwen2.5-0.5B-Instruct` และ tokenizer บน Google Colab
-- ตรวจ token IDs และจำนวน token ของข้อความไทยและอังกฤษ
-- ใช้ chat template กับข้อความแบบ `system` และ `user`
-- เปรียบเทียบ `temperature`, `top_p` และ `max_new_tokens` แบบเปลี่ยนตัวแปรครั้งละหนึ่งค่า
-- ออกแบบการทดลองเปรียบเทียบ prompt กำกวมกับ prompt ที่ระบุบริบท LLM
-- แยกความตรงบริบทออกจากความถูกต้องตามข้อเท็จจริง
-- อธิบายความแตกต่างระหว่าง inference กับ training
+## What This Project Demonstrates
 
-## สภาพแวดล้อมที่บันทึกจากการรัน
+- Loading `Qwen/Qwen2.5-0.5B-Instruct` and its tokenizer in Google Colab
+- Inspecting token IDs and token counts for Thai and English text
+- Formatting `system` and `user` messages with a chat template
+- Comparing `temperature`, `top_p`, and `max_new_tokens` while changing one main variable at a time
+- Designing an independent experiment comparing an ambiguous prompt with an LLM-specific prompt
+- Separating topic relevance from factual correctness
+- Explaining the difference between inference and training
 
-| รายการ | ค่า |
+## Recorded Environment
+
+| Item | Value |
 |---|---|
 | Platform | Google Colab |
 | GPU | Tesla T4 |
@@ -23,49 +25,52 @@
 | Transformers | `5.15.0` |
 | Seed | `42` |
 
-เวอร์ชันข้างต้นเป็นค่าที่ปรากฏใน output ตอนทดลอง ไม่ใช่ข้อกำหนดว่าต้องใช้เวอร์ชันเดียวกันทุกประการ
+These versions were recorded from the original notebook run. They are evidence of the experiment environment, not strict requirements for reproducing the project.
 
-## การทดลองหลัก
+## Controlled Generation Experiments
 
-การทดลอง A–E ใช้ prompt และ seed เดียวกัน แล้วเปลี่ยน generation parameter หลักครั้งละหนึ่งค่า
+Experiments A–E used the same prompt and seed. Each experiment changed one main generation parameter relative to the baseline.
 
-| Experiment | Temperature | Top-p | Max new tokens | สิ่งที่พบจาก run นี้ |
+| Experiment | Temperature | Top-p | Max new tokens | Observation from this run |
 |---|---:|---:|---:|---|
-| A — Baseline | 0.7 | 0.9 | 120 | คำตอบกว้างและถูกตัดกลางประโยค |
-| B — Low temperature | 0.2 | 0.9 | 120 | อ่านต่อเนื่องกว่า C แต่เลือกความหมาย blockchain |
-| C — High temperature | 1.2 | 0.9 | 120 | เลือก blockchain เช่นเดียวกับ B แต่ข้อความสับสนและมีคำผิดมากกว่า |
-| D — Low top-p | 0.7 | 0.4 | 120 | รูปแบบเปลี่ยนเป็นรายการ แต่ run เดียวไม่พอพิสูจน์สาเหตุทั่วไป |
-| E — Short output | 0.7 | 0.9 | 40 | เป็นช่วงต้นเดียวกับ A และถูกตัดเร็วกว่า |
+| A — Baseline | 0.7 | 0.9 | 120 | Produced a broad explanation and stopped mid-sentence |
+| B — Low temperature | 0.2 | 0.9 | 120 | Was more readable than C but interpreted “token” as a blockchain term |
+| C — High temperature | 1.2 | 0.9 | 120 | Also selected the blockchain meaning and produced more confused wording and errors |
+| D — Low top-p | 0.7 | 0.4 | 120 | Changed to a list format, but one run cannot establish a general causal pattern |
+| E — Short output | 0.7 | 0.9 | 40 | Matched the beginning of A and was truncated earlier |
 
-รายละเอียดและ output เต็มอยู่ใน [experiment_summary.md](experiment_summary.md) และ [sample_outputs.json](sample_outputs.json)
+The full outputs and analysis are available in [experiment_summary.md](experiment_summary.md) and [sample_outputs.json](sample_outputs.json).
 
-## การทดลองอิสระ
+## Independent Experiment: Prompt Context
 
-คำถาม: การเพิ่มคำว่า “ในบริบทของ LLM และ tokenizer” ช่วยให้คำตอบเรื่อง token ตรงหัวข้อมากขึ้นหรือไม่?
+**Question:** Does adding “in the context of LLMs and tokenizers” make an explanation of `token` more relevant to the intended topic?
 
-ผลจาก run นี้สนับสนุนสมมติฐานเพียงบางส่วน คำตอบที่ระบุบริบทกล่าวถึง NLP, language model training และการทำนาย จึงใกล้หัวข้อ LLM มากกว่า prompt กำกวม แต่ทั้งสองคำตอบยังไม่ถูกต้องและไม่สมบูรณ์
+The result supported the hypothesis only partially. The contextual prompt produced an answer that mentioned NLP, language model training, and prediction, making it more relevant to LLMs than the ambiguous prompt. However, both answers were incomplete and factually unreliable.
 
-ข้อสรุปสำคัญ:
+Key conclusion:
 
-> การเพิ่มบริบทช่วยให้คำตอบตรงหัวข้อมากขึ้น แต่ไม่ได้รับประกันความถูกต้องตามข้อเท็จจริง
+> Adding context improved topic relevance in this run, but it did not guarantee factual accuracy.
 
-## วิธีเปิดดู
+## How to Review or Reproduce
 
-1. เปิด [week_01_llm_basics.ipynb](week_01_llm_basics.ipynb) ใน Google Colab
-2. เลือก GPU runtime หากต้องการรันโมเดลซ้ำ
-3. รันเซลล์ตามลำดับจากบนลงล่าง
-4. เปรียบเทียบ output ที่ได้กับผลตัวอย่าง โดยคำนึงว่ารุ่น package, hardware และการสุ่มอาจทำให้ผลต่างกัน
+1. Open [week_01_llm_basics.ipynb](week_01_llm_basics.ipynb) in Google Colab.
+2. Select a GPU runtime if you want to rerun model inference.
+3. Run the notebook cells from top to bottom.
+4. Compare the new outputs with the recorded samples while accounting for differences in package versions, hardware, and sampling behavior.
 
-## ข้อจำกัด
+## Limitations
 
-- ใช้โมเดลขนาด 0.5B เพียงโมเดลเดียว
-- การเปรียบเทียบแต่ละ configuration มีเพียงหนึ่ง run
-- prompt คำว่า `token` ในการทดลอง A–E กำกวม จึงเป็นตัวแปรแทรก
-- output หลายรายการถูกตัดก่อนจบ
-- ความตรงบริบทไม่ได้พิสูจน์ความถูกต้อง
-- ยังไม่มี evaluation dataset หรือ human-scoring rubric
+- Only one 0.5B model was evaluated.
+- Each generation configuration was run once.
+- The word `token` in experiments A–E was ambiguous and acted as a confounding variable.
+- Several outputs were truncated before completion.
+- Topic relevance was not evidence of factual correctness.
+- No evaluation dataset or human-scoring rubric was used.
 
-## ทักษะที่แสดงในชิ้นงาน
+## Skills Demonstrated
 
-`Google Colab` · `Python` · `Hugging Face Transformers` · `Tokenization` · `Chat Template` · `LLM Inference` · `Controlled Experiments` · `Evidence-based Analysis`
+`Google Colab` · `Python` · `Hugging Face Transformers` · `Tokenization` · `Chat Templates` · `LLM Inference` · `Controlled Experiments` · `Evidence-Based Analysis`
 
+## Project Status
+
+This is the Week 1 foundation project in an eight-week applied LLM fine-tuning learning program. Later projects will cover dataset preparation, training diagnostics, LoRA/QLoRA, and model evaluation.
